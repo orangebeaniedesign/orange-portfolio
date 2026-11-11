@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { mockProjects } from "../data/mockProjects";
 import { supabase } from "../lib/supabase";
 
 export type Project = {
   id: string;
   title: string;
   category: string;
+  role?: string | null;
   image_url: string;
   year?: string | number | null;
   client?: string | null;
@@ -59,6 +61,18 @@ function parseImages(images: unknown): string[] | null {
   return null;
 }
 
+function filterLocalProjects(category?: string | string[]) {
+  if (Array.isArray(category) && category.length > 0) {
+    return mockProjects.filter((project) => category.includes(project.category));
+  }
+
+  if (typeof category === "string" && category !== "all") {
+    return mockProjects.filter((project) => project.category === category);
+  }
+
+  return mockProjects;
+}
+
 //
 // ✅ useProjects
 //
@@ -80,7 +94,7 @@ export function useProjects(category?: string | string[]): UseProjectsResult {
       setError(null);
 
       if (!supabase) {
-        setError("Database not configured");
+        setProjects(filterLocalProjects(category));
         setLoading(false);
         return;
       }
@@ -148,7 +162,7 @@ export function useProject(projectId?: string): UseProjectResult {
       setError(null);
 
       if (!supabase) {
-        setError("Database not configured");
+        setProject(mockProjects.find((item) => item.id === projectId) ?? null);
         setLoading(false);
         return;
       }

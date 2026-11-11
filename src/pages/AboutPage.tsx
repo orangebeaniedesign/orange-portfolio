@@ -248,14 +248,14 @@ function MethodSection({ onWork }: { onWork: () => void }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-0 border-t border-black/12 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-0 border-t border-[#1847B7] md:grid-cols-3">
           {values.map((value, index) => (
             <motion.div
               key={value.title}
               initial={{ opacity: 0, y: 18 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.75, delay: 0.06 + index * 0.06, ease }}
-              className="border-b border-black/12 py-7 md:border-b-0 md:border-r md:px-6 md:py-8 last:md:border-r-0"
+              className="border-b border-[#1847B7] py-7 md:border-b-0 md:border-r md:px-6 md:py-8 last:md:border-r-0"
             >
               <div className="mb-4 text-[11px] uppercase tracking-[0.16em] text-[#111111]/46">
                 0{index + 1}
@@ -298,7 +298,7 @@ function ClosingSection({
   return (
     <section
       ref={ref}
-      className="border-t border-black/12 px-5 py-16 md:px-8 md:py-24 lg:px-10 lg:py-28"
+      className="border-t border-[#1847B7] px-5 py-16 md:px-8 md:py-24 lg:px-10 lg:py-28"
     >
       <div className="mx-auto max-w-[1600px]">
         <motion.div

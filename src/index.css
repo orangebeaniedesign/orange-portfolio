@@ -3,9 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --site-title-size: clamp(2rem, 3.45vw, 3.3rem);
+    --site-title-line: 0.95;
+    --site-subtitle-size: clamp(0.98rem, 1.08vw, 1.08rem);
+    --site-subtitle-line: 1.55;
+    --site-text-size: clamp(0.94rem, 1vw, 1rem);
+    --site-text-line: 1.5;
+  }
+
   html {
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #f6f4ef;
+    background-color: #e9dfc9;
     color: #1a1a18;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -14,7 +23,7 @@
 
   body {
     margin: 0;
-    background-color: #f6f4ef;
+    background-color: #e9dfc9;
     color: #1a1a18;
     font-weight: 400;
   }
@@ -92,15 +101,154 @@
   ::-webkit-scrollbar-thumb {
     background: rgba(26, 26, 24, 0.18);
     border-radius: 999px;
-    border: 2px solid #f6f4ef;
+    border: 2px solid #e9dfc9;
   }
 
   ::-webkit-scrollbar-track {
-    background: #f6f4ef;
+    background: #e9dfc9;
   }
 }
 
 @layer components {
+  .home-nav-type {
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 1rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .home-hero-type {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: min(6rem, 16vw);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.07em;
+  }
+
+  .home-section-type {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: min(2.9rem, 7.2vw);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.065em;
+  }
+
+  .home-row-type {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: min(2.7rem, 6.8vw);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+  }
+
+  .home-project-title-type {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+  }
+
+  .home-email-type {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: min(3rem, 4.8vw);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .home-mono-type {
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 1.15rem;
+    line-height: 1.75;
+    letter-spacing: -0.015em;
+  }
+
+  .home-label-type {
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .home-project-meta-type {
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: var(--site-text-size);
+    line-height: var(--site-text-line);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .home-meta-type {
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .site-title-type {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: var(--site-title-size);
+    font-weight: 700;
+    line-height: var(--site-title-line);
+    letter-spacing: -0.065em;
+  }
+
+  .site-subtitle-type {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--site-subtitle-size);
+    font-weight: 500;
+    line-height: var(--site-subtitle-line);
+    letter-spacing: -0.01em;
+  }
+
+  .site-text-type {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--site-text-size);
+    font-weight: 400;
+    line-height: var(--site-text-line);
+    letter-spacing: -0.005em;
+  }
+
+  @media (min-width: 992px) {
+    .home-nav-type {
+      font-size: 1.2rem;
+      line-height: 0.95;
+    }
+
+    .home-hero-type {
+      font-size: min(12.8rem, 14.5vh);
+    }
+
+    .home-section-type {
+      font-size: 2.8rem;
+    }
+
+    .home-row-type {
+      font-size: 2.6rem;
+    }
+
+    .home-project-title-type {
+      font-size: clamp(2.15rem, 3.1vw, 3.05rem);
+    }
+
+    .home-email-type {
+      font-size: 3rem;
+    }
+
+    .home-mono-type {
+      font-size: 1.2rem;
+    }
+
+    .home-label-type {
+      font-size: 1.05rem;
+    }
+
+    .home-meta-type {
+      font-size: 0.9rem;
+    }
+  }
+
   .btn-primary {
     @apply inline-flex items-center justify-center gap-3 px-6 py-3
       bg-charcoal text-cream text-body-sm font-medium uppercase
@@ -120,8 +268,9 @@
 
   .btn-outline {
     @apply inline-flex items-center justify-center gap-3 px-6 py-3
-      border border-charcoal/15 text-charcoal text-body-sm font-medium uppercase
+      border text-charcoal text-body-sm font-medium uppercase
       transition-all duration-400 ease-expo-out;
+    border-color: rgba(24, 71, 183, 0.88);
     letter-spacing: 0.14em;
     border-radius: 999px;
     background: transparent;
@@ -129,8 +278,8 @@
 
   .btn-outline:hover {
     transform: translateY(-1px);
-    border-color: rgba(26, 26, 24, 0.32);
-    background-color: rgba(26, 26, 24, 0.03);
+    border-color: rgba(24, 71, 183, 1);
+    background-color: rgba(24, 71, 183, 0.04);
   }
 
   .btn-outline:active {
@@ -140,7 +289,7 @@
   .input-field {
     @apply w-full bg-transparent py-4 text-body-md text-charcoal outline-none transition-colors duration-400 ease-expo-out;
     border: 0;
-    border-bottom: 1px solid rgba(26, 26, 24, 0.18);
+    border-bottom: 1px solid #1847b7;
     font-weight: 400;
   }
 
@@ -149,7 +298,7 @@
   }
 
   .input-field:focus {
-    border-bottom-color: #1a1a18;
+    border-bottom-color: #1847b7;
   }
 
   .label-caption {
@@ -169,14 +318,14 @@
     text-decoration-line: underline;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.16em;
-    text-decoration-color: rgba(26, 26, 24, 0.45);
+    text-decoration-color: #1847b7;
     transition:
       text-decoration-color 220ms ease,
       opacity 220ms ease;
   }
 
   .underline-weird:hover {
-    text-decoration-color: rgba(26, 26, 24, 0.88);
+    text-decoration-color: rgba(24, 71, 183, 1);
   }
 
   .text-balance {

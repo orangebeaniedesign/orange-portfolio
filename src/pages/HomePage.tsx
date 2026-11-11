@@ -1,12 +1,8 @@
-import { useMemo, useRef } from "react";
-import {
-  motion,
-  useInView,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import { useProjects } from "../hooks/usePortfolioData";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { AnimatePresence, motion, useAnimationControls, useInView, useReducedMotion } from "framer-motion";
+import { ArrowDown, ArrowDownRight } from "lucide-react";
+import { normalizeProjectCategory } from "../lib/projectCategories";
+import { Project, useProjects } from "../hooks/usePortfolioData";
 
 interface HomePageProps {
   onViewWork: () => void;
@@ -14,94 +10,207 @@ interface HomePageProps {
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const blue = "#1847B7";
+const cream = "#F4E8CF";
+const orange = "#FF5A00";
+const fallbackProjects: Project[] = [
+  {
+    id: "brand-identity-design",
+    title: "Brand Identity Design",
+    category: "Branding",
+    image_url: "",
+    year: "Year",
+  },
+  {
+    id: "motion-graphics",
+    title: "Motion Graphics",
+    category: "Motion Graphics",
+    image_url: "",
+    year: "Year",
+  },
+  {
+    id: "editorial-design",
+    title: "Editorial Design",
+    category: "Editorial Design",
+    image_url: "",
+    year: "Year",
+  },
+];
+
+const clientLogoAssets = {
+  "La Boulangerie": {
+    mode: "image",
+    src: "/la boulangerie_logo.webp",
+    className: "h-[1.75rem] w-[7.8rem] md:h-[2.1rem] md:w-[9.4rem]",
+  },
+  "Native Amsterdam": {
+    mode: "mask",
+    src: "/logo-nativeamsterdam.svg",
+    className: "h-[1.65rem] w-[9.9rem] md:h-[2rem] md:w-[12rem]",
+    color: "#111111",
+  },
+  Visilab: {
+    mode: "mask",
+    src: "/logo-visilab.svg",
+    className: "h-[1.45rem] w-[4.6rem] md:h-[1.8rem] md:w-[5.8rem]",
+    color: "#111111",
+  },
+  "Aga Khan Foundation": {
+    mode: "image",
+    src: "/Aga-Khan-Foundation-logo.webp",
+    className: "h-[1.7rem] w-[8.8rem] md:h-[2.05rem] md:w-[10.6rem]",
+  },
+  Diversity: {
+    mode: "image",
+    src: "/LOGOAsset 1Diversity.webp",
+    className: "h-[1.85rem] w-[8.7rem] md:h-[2.2rem] md:w-[10.5rem]",
+  },
+  Todxs: {
+    mode: "image",
+    src: "/logo todxs.png",
+    className: "h-[2.25rem] w-[2.25rem] md:h-[2.65rem] md:w-[2.65rem]",
+  },
+} as const;
+
+const extraClientBrands = ["Visilab", "Diversity", "Todxs"] as const;
 
 export default function HomePage({
   onViewWork,
   onProjectClick,
 }: HomePageProps) {
+  const { projects } = useProjects();
+
   return (
-    <article className="relative overflow-hidden bg-[#E8DCC5] text-[#1847B7]">
+    <article
+      id="top"
+      className="overflow-hidden bg-[var(--home-cream)] text-[var(--home-blue)]"
+      style={
+        {
+          "--home-blue": blue,
+          "--home-cream": cream,
+          "--home-orange": orange,
+        } as import("react").CSSProperties
+      }
+    >
       <HeroSection />
       <AboutSection />
-      <SelectedWorkSection onProjectClick={onProjectClick} onViewWork={onViewWork} />
+      <SelectedWorkSection
+        projects={projects}
+        onProjectClick={onProjectClick}
+        onViewWork={onViewWork}
+      />
+      <ClientLogoSliderSection projects={projects} />
       <ContactSection />
     </article>
   );
 }
 
 function HeroSection() {
-  const ref = useRef<HTMLElement | null>(null);
-  const prefersReducedMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-
-  const heroY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ["0%", prefersReducedMotion ? "0%" : "12%"]
-  );
-
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.7]);
-
   return (
-    <section
-      ref={ref}
-      className="relative min-h-[100svh] px-5 pt-32 pb-16 md:px-8 md:pt-40 md:pb-24 lg:px-10"
-    >
-      <motion.div
-        style={{ y: heroY, opacity: heroOpacity }}
-        className="relative z-10 mx-auto max-w-[1600px]"
-      >
-        <div className="grid grid-cols-12 gap-8 items-start pt-8">
-          <div className="col-span-12 md:col-span-6">
-            <motion.h1
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease }}
-              className="text-[80px] md:text-[120px] lg:text-[160px] font-black leading-[0.9] tracking-[-0.02em]"
-              style={{ fontFamily: "Space Grotesk, Inter, sans-serif" }}
+    <section className="px-5 pb-10 pt-32 md:px-8 md:pb-14 md:pt-40 lg:px-12 lg:pb-18">
+      <div className="mx-auto max-w-[1680px]">
+        <div className="grid items-end gap-y-8 lg:grid-cols-[minmax(290px,0.85fr)_minmax(460px,1.4fr)_minmax(160px,0.35fr)]">
+          <motion.div
+            initial={{ opacity: 0, x: -28 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, ease }}
+            className="order-2 lg:order-1 lg:self-end lg:pb-8"
+          >
+            <h1
+              className="home-hero-type font-black"
             >
               <span
-                className="block"
-                style={{
-                  WebkitTextStroke: "2.5px #1847B7",
-                  color: "transparent",
-                }}>
+                className="block text-transparent"
+                style={{ WebkitTextStroke: `2px ${blue}` }}
+              >
                 ORANGE
               </span>
-              <br />
-              <span className="text-[#1847B7]">BEANIE</span>
-              <span className="text-lg md:text-2xl ml-1 text-[#1847B7]">®</span>
-            </motion.h1>
-          </div>
+              <span className="block text-[var(--home-blue)]">
+                BEANIE
+                <span className="ml-1 align-top text-[0.23em] leading-none">®</span>
+              </span>
+            </h1>
+          </motion.div>
 
-          <div className="col-span-12 md:col-span-6 flex items-center justify-center pt-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 1.2, delay: 0.2, ease }}
-              className="w-full h-64 md:h-80 lg:h-96 bg-gradient-to-br from-[#FF6A00]/15 to-[#FF6A00]/5 rounded-xl flex items-center justify-center"
+          <motion.div
+            initial={{ opacity: 0, y: 28, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1, delay: 0.08, ease }}
+            className="order-1 flex justify-center lg:order-2"
+          >
+            <BeanieIllustration />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.9, delay: 0.12, ease }}
+            className="order-3 flex items-end justify-start lg:justify-end lg:pb-10"
+          >
+            <div
+              className="home-section-type text-[2.4rem] font-black tracking-[-0.05em] md:text-[3.2rem]"
             >
-              <div className="text-center text-[#1847B7]/30 text-sm font-medium">
-                Beanie Visual
-              </div>
-            </motion.div>
-          </div>
+              <span className="mr-1 text-[0.7em] align-middle">®</span>2026
+            </div>
+          </motion.div>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="absolute bottom-6 right-6 md:bottom-8 md:right-8 lg:bottom-10 lg:right-10 text-sm md:text-base font-semibold text-[#1847B7]"
-        >
-          ®2026
-        </motion.div>
-      </motion.div>
+      </div>
     </section>
+  );
+}
+
+function BeanieIllustration() {
+  const controls = useAnimationControls();
+  const prefersReducedMotion = useReducedMotion();
+
+  const handleClick = async () => {
+    if (prefersReducedMotion) {
+      await controls.start({
+        scale: [1, 1.02, 1],
+        transition: { duration: 0.28, ease },
+      });
+      return;
+    }
+
+    await controls.start({
+      rotateZ: [-10, -14, -6, -10],
+      rotateY: [0, -18, 14, 0],
+      rotateX: [0, 10, -8, 0],
+      y: [0, -8, -2, 0],
+      scale: [1, 1.03, 0.985, 1],
+      transition: {
+        duration: 0.95,
+        ease,
+        times: [0, 0.32, 0.68, 1],
+      },
+    });
+  };
+
+  return (
+    <div className="relative [perspective:1400px]">
+      <motion.button
+        type="button"
+        onClick={handleClick}
+        initial={{ rotateZ: -10, rotateX: 0, rotateY: 0, y: 0, scale: 1 }}
+        animate={controls}
+        whileHover={
+          prefersReducedMotion
+            ? { scale: 1.01 }
+            : { rotateZ: -12, rotateY: -10, rotateX: 6, y: -4, scale: 1.02 }
+        }
+        transition={{ duration: 0.45, ease }}
+        className="relative h-[260px] w-[310px] cursor-pointer bg-transparent outline-none md:h-[400px] md:w-[500px] lg:h-[500px] lg:w-[640px]"
+        style={{ transformStyle: "preserve-3d" }}
+        aria-label="Animate beanie"
+      >
+        <img
+          src="/orange-beanie-hero.webp"
+          alt="Orange beanie"
+          className="h-full w-full object-contain select-none pointer-events-none drop-shadow-[0_26px_28px_rgba(0,0,0,0.18)]"
+          draggable="false"
+        />
+      </motion.button>
+    </div>
   );
 }
 
@@ -110,63 +219,62 @@ function AboutSection() {
   const isInView = useInView(ref, { once: true, margin: "-120px" });
 
   return (
-    <section ref={ref} id="about" className="relative px-5 py-20 md:px-8 md:py-32 lg:px-10 bg-[#E8DCC5]">
-      <div className="mx-auto max-w-[1600px]">
-        <div className="grid grid-cols-12 gap-8 md:gap-12">
-          <div className="col-span-12 md:col-span-4">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, ease }}
+    <section ref={ref} id="about" className="px-5 pt-10 pb-2 md:px-8 md:pt-16 md:pb-4 lg:px-12 lg:pt-20 lg:pb-6">
+      <div className="mx-auto max-w-[1680px]">
+        <div className="grid gap-y-10 pb-4 md:grid-cols-[minmax(240px,0.9fr)_minmax(230px,0.72fr)_minmax(380px,0.98fr)] md:gap-x-16 md:pb-6 lg:gap-x-20">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.85, ease }}
+          >
+            <h2
+              className="site-title-type"
             >
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
-                Playful,
-                <br />
-                Sharp,
-                <br />
-                human.
-              </h2>
+              Playful
+              <br />
+              Sharp,
+              <br />
+              human.
+            </h2>
 
-              <p className="mt-8 text-xs md:text-sm leading-relaxed text-[#1847B7]/80 font-medium uppercase tracking-widest">
+            <div className="mt-24">
+              <p
+                className="home-label-type font-semibold"
+              >
                 Skills:
               </p>
 
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="mt-6 flex items-center gap-3"
-              >
-                <div className="w-6 h-6 bg-[#FF6A00] transform rotate-45"></div>
-              </motion.div>
-            </motion.div>
-          </div>
+              <SectionMarker className="mt-28" />
+            </div>
+          </motion.div>
 
-          <div className="col-span-12 md:col-span-4">
-            <motion.p
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.1, ease }}
-              className="text-sm md:text-base leading-relaxed text-[#1847B7]/80"
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.85, delay: 0.08, ease }}
+          >
+            <p
+              className="site-text-type max-w-[20ch]"
             >
-              Orange Beanie comes from a personal moment that stuck — a strange, memorable detail that ended up feeling like the right name for a practice built on personality, instinct, and craft.
-            </motion.p>
-          </div>
+              Orange Beanie comes from a personal moment that stuck -
+              a strange,
+              memorable detail that ended up feeling like the right name for a
+              practice built on personality, instinct, and craft.
+            </p>
+          </motion.div>
 
-          <div className="col-span-12 md:col-span-4">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.2, ease }}
-              className="aspect-square bg-gray-300 rounded-lg overflow-hidden"
-            >
-              <img
-                src="/dscf2906.jpg"
-                alt="Portrait"
-                className="w-full h-full object-cover"
-              />
-            </motion.div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.85, delay: 0.16, ease }}
+            className="justify-self-start md:justify-self-end"
+          >
+            <img
+              src="/dscf2906.jpg"
+              alt="Orange Beanie story"
+              className="aspect-[0.78] w-full max-w-[450px] object-cover"
+            />
+          </motion.div>
         </div>
       </div>
     </section>
@@ -174,71 +282,264 @@ function AboutSection() {
 }
 
 function SelectedWorkSection({
+  projects,
   onProjectClick,
   onViewWork,
 }: {
+  projects: Project[];
   onProjectClick?: (id: string) => void;
   onViewWork: () => void;
 }) {
-  const { projects } = useProjects();
   const ref = useRef<HTMLElement | null>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [hoveredPreview, setHoveredPreview] = useState<{
+    project: Project;
+    top: number;
+  } | null>(null);
 
   const displayProjects = useMemo(() => {
     const featured = projects.filter((p) => p.featured);
-    return (featured.length ? featured : projects).slice(0, 3);
+    const liveProjects = (featured.length ? featured : projects).slice(0, 3);
+    return liveProjects.length ? liveProjects : fallbackProjects;
   }, [projects]);
 
+  const handlePreviewEnter = (project: Project, event: MouseEvent<HTMLButtonElement>) => {
+    if (window.innerWidth < 960 || !ref.current) return;
+
+    const sectionRect = ref.current.getBoundingClientRect();
+    const rowRect = event.currentTarget.getBoundingClientRect();
+
+    setHoveredPreview({
+      project,
+      top: rowRect.top - sectionRect.top + rowRect.height / 2,
+    });
+  };
+
   return (
-    <section ref={ref} className="px-5 py-20 md:px-8 md:py-32 lg:px-10 bg-[#E8DCC5]">
-      <div className="mx-auto max-w-[1600px]">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease }}
-          className="flex items-end justify-between mb-12"
-        >
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight">
-            Selected work
-          </h2>
-
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            onClick={onViewWork}
-            className="hidden md:flex items-center gap-2 text-xs font-bold text-[#1847B7] hover:opacity-60 transition-opacity uppercase tracking-widest"
-          >
-            View all
-          </motion.button>
-        </motion.div>
-
-        <div className="border-t-2 border-[#1847B7]">
-          {displayProjects.map((project, index) => (
-            <motion.button
-              key={project.id}
-              onClick={() => onProjectClick?.(project.id)}
-              initial={{ opacity: 0, y: 20 }}
+    <section
+      ref={ref}
+      className="px-5 pt-2 pb-12 md:px-8 md:pt-4 md:pb-16 lg:px-12 lg:pt-6 lg:pb-20"
+      onMouseLeave={() => setHoveredPreview(null)}
+    >
+      <div className="mx-auto max-w-[1680px]">
+        <div className="relative">
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <motion.h2
+              initial={{ opacity: 0, y: 22 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: index * 0.1, ease }}
-              className="grid w-full grid-cols-[2fr_1fr_1fr] border-b-2 border-[#1847B7] py-6 text-left hover:bg-[#1847B7]/5 transition-colors gap-8"
+              transition={{ duration: 0.8, ease }}
+              className="site-title-type"
             >
-              <span className="text-2xl md:text-3xl font-bold text-[#1847B7]">
-                {project.title}
-              </span>
+              Selected work
+            </motion.h2>
 
-              <span className="text-xs md:text-sm uppercase tracking-widest font-bold text-[#1847B7]/70">
-                {project.category}
-              </span>
-
-              <span className="text-xs md:text-sm uppercase tracking-widest font-bold text-[#1847B7]/70 text-right">
-                {project.year ?? "Project"}
-              </span>
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={isInView ? { opacity: 1 } : {}}
+              transition={{ duration: 0.8, delay: 0.12 }}
+              onClick={onViewWork}
+              className="home-label-type hidden underline underline-offset-[0.22em] md:block"
+            >
+              View all
             </motion.button>
-          ))}
+          </div>
+
+          <AnimatePresence>
+            {hoveredPreview ? (
+              <motion.div
+                key={hoveredPreview.project.id}
+                initial={{ opacity: 0, scale: 0.9, x: -18, y: "-46%" }}
+                animate={{ opacity: 1, scale: 1, x: 0, y: "-50%" }}
+                exit={{ opacity: 0, scale: 0.94, x: 10, y: "-48%" }}
+                transition={{ duration: 0.3, ease }}
+                className="pointer-events-none absolute left-[52%] top-0 z-20 hidden aspect-square w-[min(26vw,360px)] overflow-hidden border border-[var(--home-blue)] bg-[#FFF8EE] shadow-[0_12px_26px_rgba(24,71,183,0.08)] lg:block"
+                style={{ top: hoveredPreview.top }}
+              >
+                <ProjectHoverPreview project={hoveredPreview.project} />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <div>
+            {displayProjects.map((project, index) => (
+              <motion.button
+                key={project.id}
+                onClick={() => onProjectClick?.(project.id)}
+                onMouseEnter={(event) => handlePreviewEnter(project, event)}
+                initial={{ opacity: 0, y: 20 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: index * 0.08, ease }}
+                className="relative grid w-full grid-cols-1 gap-4 py-6 text-left md:grid-cols-[2fr_1fr_120px] md:items-center md:gap-8 md:py-7"
+              >
+                {index > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 border-t border-[var(--home-blue)]"
+                  />
+                ) : null}
+                <span
+                  className="home-project-title-type"
+                >
+                  {project.title}
+                </span>
+
+                <span className="home-project-meta-type">
+                  {normalizeProjectCategory(project.category || "Branding")}
+                </span>
+
+                <span className="home-project-meta-type text-right">
+                  {project.year ?? "Year"}
+                </span>
+              </motion.button>
+            ))}
+          </div>
+
+          <SectionMarker className="mt-16" />
         </div>
       </div>
     </section>
+  );
+}
+
+function ClientLogoSliderSection({ projects }: { projects: Project[] }) {
+  const ref = useRef<HTMLElement | null>(null);
+  const isInView = useInView(ref, { once: true, margin: "-120px" });
+  const prefersReducedMotion = useReducedMotion();
+
+  const brands = useMemo(() => {
+    const source = projects.length ? projects : fallbackProjects;
+    const seen = new Set<string>();
+
+    const projectBrands = source
+      .map((project) => getProjectBrandName(project))
+      .filter((brandName) => {
+        if (!brandName || seen.has(brandName)) return false;
+        seen.add(brandName);
+        return true;
+      });
+
+    const mergedBrands = [...projectBrands];
+
+    for (const brandName of extraClientBrands) {
+      if (!seen.has(brandName)) {
+        seen.add(brandName);
+        mergedBrands.push(brandName);
+      }
+    }
+
+    return mergedBrands
+      .map((brandName) => ({
+        name: brandName,
+        logo: clientLogoAssets[brandName as keyof typeof clientLogoAssets] ?? null,
+      }));
+  }, [projects]);
+
+  const repeatedBrands = [...brands, ...brands];
+
+  return (
+    <section ref={ref} className="px-5 pb-12 md:px-8 md:pb-16 lg:px-12 lg:pb-20">
+      <div className="mx-auto max-w-[1680px]">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.75, ease }}
+          className="overflow-hidden border-y border-[var(--home-blue)] py-5 md:py-6"
+        >
+          <motion.div
+            className="flex w-max items-center gap-10 md:gap-14"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    x: ["0%", "-50%"],
+                  }
+            }
+            transition={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    duration: 22,
+                    repeat: Infinity,
+                    ease: "linear",
+                  }
+            }
+          >
+            {repeatedBrands.map((brand, index) => (
+              <div key={`${brand.name}-${index}`} className="flex items-center gap-10 md:gap-14">
+                {brand.logo?.mode === "mask" ? (
+                  <span
+                    aria-label={brand.name}
+                    className={`block shrink-0 ${brand.logo.className}`}
+                    style={{
+                      backgroundColor: brand.logo.color,
+                      WebkitMaskImage: `url(${brand.logo.src})`,
+                      maskImage: `url(${brand.logo.src})`,
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                    }}
+                  />
+                ) : brand.logo?.mode === "image" ? (
+                  <img
+                    src={brand.logo.src}
+                    alt={brand.name}
+                    className={`block shrink-0 object-contain ${brand.logo.className}`}
+                  />
+                ) : (
+                  <span
+                    className="whitespace-nowrap text-[clamp(1.5rem,2.8vw,2.7rem)] font-semibold leading-none tracking-[-0.05em] text-[var(--home-blue)]"
+                    style={{ fontFamily: '"Space Grotesk", Inter, sans-serif' }}
+                  >
+                    {brand.name}
+                  </span>
+                )}
+                <span
+                  aria-hidden="true"
+                  className="h-[1px] w-8 bg-[var(--home-blue)] md:w-10"
+                />
+              </div>
+            ))}
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectHoverPreview({ project }: { project: Project }) {
+  const previewImage = project.image_url || project.images?.[0] || "";
+
+  if (previewImage) {
+    return (
+      <motion.img
+        src={previewImage}
+        alt={project.title}
+        initial={{ scale: 1.1 }}
+        animate={{ scale: 1 }}
+        exit={{ scale: 1.05 }}
+        transition={{ duration: 0.4, ease }}
+        className="h-full w-full object-cover"
+      />
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ scale: 1.06 }}
+      animate={{ scale: 1 }}
+      exit={{ scale: 1.03 }}
+      transition={{ duration: 0.4, ease }}
+      className="flex h-full w-full items-end bg-[linear-gradient(145deg,#F4E8CF_0%,#FFF8EE_55%,#E7D9B8_100%)] p-6"
+    >
+      <div className="w-full rounded-[1.5rem] border border-[var(--home-blue)] bg-white/70 p-5 text-[var(--home-blue)]">
+        <div className="home-label-type">{normalizeProjectCategory(project.category || "Mockup").toUpperCase()}</div>
+        <div className="mt-4 h-24 rounded-[1rem] border border-[var(--home-blue)] bg-[var(--home-blue)]/6" />
+        <div className="site-text-type mt-4 max-w-[12ch] font-medium">{project.title}</div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -247,101 +548,125 @@ function ContactSection() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section ref={ref} id="contact" className="px-5 py-20 md:px-8 md:py-32 lg:px-10 bg-[#E8DCC5]">
-      <div className="mx-auto max-w-[1600px]">
-        <div className="grid grid-cols-12 gap-12">
-          <div className="col-span-12 md:col-span-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, ease }}
+    <section ref={ref} id="contact" className="px-5 py-12 md:px-8 md:py-16 lg:px-12 lg:py-20">
+      <div className="mx-auto max-w-[1680px]">
+        <div className="grid gap-10 md:grid-cols-[minmax(300px,1fr)_minmax(220px,0.7fr)_minmax(320px,1fr)] md:gap-12 lg:gap-16">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, ease }}
+          >
+            <h2
+              className="site-title-type"
             >
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-8">
-                Let's work
-                <br />
-                together?
-              </h2>
+              Let&apos;s work
+              <br />
+              together?
+            </h2>
 
-              <p className="text-sm md:text-base leading-relaxed text-[#1847B7]/80 mb-8">
-                Branding, motion graphics, photography, visual design, and playful digital experiences.
-              </p>
-
-              <motion.a
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                transition={{ duration: 0.8, delay: 0.2 }}
+            <div className="mt-24 flex items-center justify-between gap-6">
+              <a
                 href="mailto:orangebeaniedesign@gmail.com"
-                className="text-sm md:text-base font-bold text-[#1847B7] hover:opacity-60 transition-opacity underline underline-offset-2"
+                className="home-email-type block transition-opacity hover:opacity-70"
               >
                 orangebeaniedesign@gmail.com
-              </motion.a>
+              </a>
 
-              <p className="mt-6 text-xs uppercase tracking-widest font-bold text-[#1847B7]/60">
-                Madeira-based, working worldwide.
-              </p>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="mt-12 flex items-center gap-3"
+              <a
+                href="mailto:orangebeaniedesign@gmail.com"
+                className="inline-flex h-14 w-14 shrink-0 items-center justify-center bg-[var(--home-orange)] text-white transition-transform hover:translate-y-[-2px]"
+                aria-label="Email Orange Beanie"
               >
-                <div className="w-8 h-8 bg-[#FF6A00] transform rotate-45"></div>
-              </motion.div>
-            </motion.div>
-          </div>
+                <ArrowDownRight className="h-6 w-6" />
+              </a>
+            </div>
 
-          <div className="col-span-12 md:col-span-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8, delay: 0.1, ease }}
+            <p className="site-text-type mt-6">
+              Madeira-based, working worldwide.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.08, ease }}
+            className="flex flex-col justify-between"
+          >
+            <p
+              className="site-text-type max-w-[22ch]"
             >
-              <h3 className="text-3xl md:text-4xl font-black mb-12 text-[#1847B7]">Say hi!</h3>
+              Branding, motion graphics, photography, visual design, and playful
+              digital experiences.
+            </p>
 
-              <form className="space-y-6">
-                <div className="border-b-2 border-[#1847B7]/30 pb-3">
-                  <label className="block text-xs uppercase tracking-widest font-bold text-[#1847B7]/60 mb-2">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder=""
-                    className="w-full bg-transparent text-[#1847B7] placeholder-[#1847B7]/40 focus:outline-none text-sm"
-                  />
-                </div>
+            <div />
+          </motion.div>
 
-                <div className="border-b-2 border-[#1847B7]/30 pb-3">
-                  <label className="block text-xs uppercase tracking-widest font-bold text-[#1847B7]/60 mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    placeholder=""
-                    className="w-full bg-transparent text-[#1847B7] placeholder-[#1847B7]/40 focus:outline-none text-sm"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="mt-8 w-full bg-[#1847B7] text-white py-4 font-bold hover:bg-[#1847B7]/90 transition-colors"
-                >
-                  Send
-                </button>
-              </form>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                transition={{ duration: 0.8, delay: 0.3 }}
-                className="mt-12 flex justify-end"
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, delay: 0.16, ease }}
+          >
+            <div className="mb-8 flex items-start justify-between gap-6">
+              <h3
+                className="site-title-type"
               >
-                <div className="w-12 h-12 bg-[#FF6A00] rounded-lg"></div>
-              </motion.div>
-            </motion.div>
-          </div>
+                Say hi!
+              </h3>
+
+              <button
+                type="button"
+                className="inline-flex h-14 w-14 items-center justify-center bg-[var(--home-orange)] text-white"
+                aria-label="Contact action"
+              >
+                <ArrowDownRight className="h-6 w-6" />
+              </button>
+            </div>
+
+            <form className="space-y-8">
+              <label className="block border-b border-[var(--home-blue)] pb-2">
+                <span className="site-text-type mb-2 block">
+                  Name
+                </span>
+                <input className="w-full bg-transparent text-[1.4rem] outline-none md:text-[1.35rem]" />
+              </label>
+
+              <label className="block border-b border-[var(--home-blue)] pb-2">
+                <span className="site-text-type mb-2 block">
+                  Email
+                </span>
+                <input className="w-full bg-transparent text-[1.4rem] outline-none md:text-[1.35rem]" type="email" />
+              </label>
+
+              <label className="block">
+                <span className="site-text-type mb-3 block">
+                  Message
+                </span>
+                <textarea
+                  aria-label="Message"
+                  className="min-h-[180px] w-full resize-none bg-[var(--home-blue)]/72 p-6 text-white outline-none"
+                />
+              </label>
+            </form>
+          </motion.div>
         </div>
       </div>
     </section>
   );
+}
+
+function SectionMarker({ className = "" }: { className?: string }) {
+  return (
+    <div className={`inline-flex h-14 w-14 items-center justify-center bg-[var(--home-orange)] text-white ${className}`}>
+      <ArrowDown className="h-6 w-6" />
+    </div>
+  );
+}
+
+function getProjectBrandName(project: Pick<Project, "title" | "client">) {
+  if (typeof project.client === "string" && project.client.trim() && !project.client.includes("|")) {
+    return project.client.trim();
+  }
+
+  return project.title;
 }

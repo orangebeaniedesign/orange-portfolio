@@ -101,7 +101,7 @@ export default function CustomCursor() {
           className={`
             rounded-full flex items-center justify-center
             ${variant === 'default' ? 'bg-charcoal' : ''}
-            ${variant === 'pointer' ? 'border border-stone-600 bg-transparent' : ''}
+            ${variant === 'pointer' ? 'border border-[#1847B7] bg-transparent' : ''}
             ${showLabel ? 'bg-charcoal' : ''}
           `}
         >

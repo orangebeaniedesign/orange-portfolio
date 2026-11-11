@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { useProjects } from "../hooks/usePortfolioData";
+import { getCategoryFilterValues } from "../lib/projectCategories";
 import { easing, duration, staggerContainer, staggerItem } from "../lib/motion";
 import AutoAspectImage from "../components/AutoAspectImage";
 
@@ -11,7 +12,7 @@ interface VisualPageProps {
 }
 
 export default function VisualPage({ onProjectClick, onContact }: VisualPageProps) {
-  const { projects, loading } = useProjects("photography");
+  const { projects, loading } = useProjects(getCategoryFilterValues("Photography"));
 
   return (
     <article className="min-h-screen bg-cream text-charcoal">
@@ -135,7 +136,7 @@ function MasonryGallery({
                     style={{ borderRadius: 10 }}
                   />
                   <div
-                    className="absolute inset-4 border border-cream/25"
+                    className="absolute inset-4 border border-[#1847B7]"
                     style={{ borderRadius: 10 }}
                   />
                 </div>
@@ -181,7 +182,7 @@ function CTASection({ onContact }: { onContact?: () => void }) {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section ref={ref} className="py-section-lg px-gutter border-t border-stone-200/60">
+    <section ref={ref} className="py-section-lg px-gutter border-t border-[#1847B7]">
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}

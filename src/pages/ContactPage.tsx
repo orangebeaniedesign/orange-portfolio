@@ -81,7 +81,7 @@ function EmailBlock() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: duration.slower, ease: easing.expoOut }}
-          className="border-t border-stone-200/60 pt-14 md:pt-18"
+          className="border-t border-[#1847B7] pt-14 md:pt-18"
         >
           <p className="label-caption mb-10">Write to me</p>
 
@@ -127,7 +127,7 @@ function SocialsBlock() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: duration.slower, ease: easing.expoOut }}
-          className="border-t border-stone-200/60 pt-14 md:pt-18"
+          className="border-t border-[#1847B7] pt-14 md:pt-18"
         >
           <p className="label-caption mb-12">Elsewhere</p>
 
@@ -138,7 +138,7 @@ function SocialsBlock() {
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between py-7 border-b border-stone-200/60 first:border-t-0 transition-colors duration-500 hover:border-stone-400"
+                className="group flex items-center justify-between py-7 border-b border-[#1847B7] first:border-t-0 transition-colors duration-500 hover:border-[#1847B7]"
               >
                 <span className="font-serif text-display-md md:text-display-lg text-charcoal group-hover:text-stone-500 transition-colors duration-700">
                   {social.label}
@@ -164,7 +164,7 @@ function ClosingBlock() {
           initial={{ opacity: 0, y: 16 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: duration.slower, ease: easing.expoOut }}
-          className="border-t border-stone-200/60 pt-14 md:pt-18"
+          className="border-t border-[#1847B7] pt-14 md:pt-18"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div>

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { ProjectCategory } from './projectCategories';
 
 /* -------------------------------------------
    ENV
@@ -37,12 +38,6 @@ export const supabase = createSupabaseClient();
  * "all" should NOT live in the database layer.
  * It is a UI concern only.
  */
-export type ProjectCategory =
-  | 'branding'
-  | 'motion'
-  | 'photography'
-  | 'uiux';
-
 export interface Project {
   id: string;
   title: string;
