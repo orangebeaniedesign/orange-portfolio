@@ -14,7 +14,7 @@
 
   html {
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #e9dfc9;
+    background-color: #ffffff;
     color: #1a1a18;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -23,7 +23,7 @@
 
   body {
     margin: 0;
-    background-color: #e9dfc9;
+    background-color: #ffffff;
     color: #1a1a18;
     font-weight: 400;
   }
@@ -101,11 +101,11 @@
   ::-webkit-scrollbar-thumb {
     background: rgba(26, 26, 24, 0.18);
     border-radius: 999px;
-    border: 2px solid #e9dfc9;
+    border: 2px solid #ffffff;
   }
 
   ::-webkit-scrollbar-track {
-    background: #e9dfc9;
+    background: #ffffff;
   }
 }
 

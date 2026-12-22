@@ -15,7 +15,7 @@ export default function VisualPage({ onProjectClick, onContact }: VisualPageProp
   const { projects, loading } = useProjects(getCategoryFilterValues("Photography"));
 
   return (
-    <article className="min-h-screen bg-cream text-charcoal">
+    <article className="min-h-screen bg-white text-charcoal">
       <HeroSection />
 
       <section className="py-section-lg">

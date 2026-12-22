@@ -15,7 +15,7 @@ const socials = [
 
 export default function ContactPage() {
   return (
-    <article className="min-h-screen bg-cream text-charcoal">
+    <article className="min-h-screen bg-white text-charcoal">
       <HeroSection />
       <EmailBlock />
       <SocialsBlock />

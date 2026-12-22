@@ -11,7 +11,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function AboutPage({ onContact, onWork }: AboutPageProps) {
   return (
-    <article className="bg-[#f6f4ef] text-[#111111]">
+    <article className="bg-white text-[#111111]">
       <IntroSection />
       <ImageStorySection />
       <ExperienceSection />

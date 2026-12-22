@@ -11,7 +11,7 @@ interface HomePageProps {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const blue = "#1847B7";
-const cream = "#F4E8CF";
+const cream = "#FFFFFF";
 const orange = "#FF5A00";
 const fallbackProjects: Project[] = [
   {
@@ -346,7 +346,7 @@ function SelectedWorkSection({
                 animate={{ opacity: 1, scale: 1, x: 0, y: "-50%" }}
                 exit={{ opacity: 0, scale: 0.94, x: 10, y: "-48%" }}
                 transition={{ duration: 0.3, ease }}
-                className="pointer-events-none absolute left-[52%] top-0 z-20 hidden aspect-square w-[min(26vw,360px)] overflow-hidden border border-[var(--home-blue)] bg-[#FFF8EE] shadow-[0_12px_26px_rgba(24,71,183,0.08)] lg:block"
+                className="pointer-events-none absolute left-[52%] top-0 z-20 hidden aspect-square w-[min(26vw,360px)] overflow-hidden border border-[var(--home-blue)] bg-white shadow-[0_12px_26px_rgba(24,71,183,0.08)] lg:block"
                 style={{ top: hoveredPreview.top }}
               >
                 <ProjectHoverPreview project={hoveredPreview.project} />
@@ -534,7 +534,7 @@ function ProjectHoverPreview({ project }: { project: Project }) {
       animate={{ scale: 1 }}
       exit={{ scale: 1.03 }}
       transition={{ duration: 0.4, ease }}
-      className="flex h-full w-full items-end bg-[linear-gradient(145deg,#F4E8CF_0%,#FFF8EE_55%,#E7D9B8_100%)] p-6"
+      className="flex h-full w-full items-end bg-white p-6"
     >
       <div className="w-full rounded-[1.5rem] border border-[var(--home-blue)] bg-white/70 p-5 text-[var(--home-blue)]">
         <div className="home-label-type">{normalizeProjectCategory(project.category || "Mockup").toUpperCase()}</div>

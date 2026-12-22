@@ -36,7 +36,7 @@ export default function ProjectPage({
   const galleryImages = getGalleryImages(project.images, project.image_url);
 
   return (
-    <article className="min-h-screen bg-[#F4E8CF] text-[#1847B7]">
+    <article className="min-h-screen bg-white text-[#1847B7]">
       <BackBar onBack={onBack} />
 
       <ProjectIntro
@@ -316,7 +316,7 @@ function BottomNav({
 
 function LoadingState() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F4E8CF]">
+    <div className="flex min-h-screen items-center justify-center bg-white">
       <div className="h-8 w-8 animate-spin rounded-full border border-[#1847B7] border-t-[#FF5A00]" />
     </div>
   );
@@ -324,7 +324,7 @@ function LoadingState() {
 
 function ErrorState({ onBack }: { onBack: () => void }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F4E8CF] px-5">
+    <div className="flex min-h-screen items-center justify-center bg-white px-5">
       <div className="max-w-[520px] text-left">
         <div className="mb-4 text-[10px] uppercase tracking-[0.14em] text-[#1847B7]/46">
           Error

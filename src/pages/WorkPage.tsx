@@ -41,7 +41,7 @@ export default function WorkPage({ onProjectClick, onContact }: WorkPageProps) {
   }, [projects]);
 
   return (
-    <article className="min-h-screen bg-[#F4E8CF] text-[#1847B7]">
+    <article className="min-h-screen bg-white text-[#1847B7]">
       <HeroSection />
       <FilterBar active={active} onChange={setActive} />
 
