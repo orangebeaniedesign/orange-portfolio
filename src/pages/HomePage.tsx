@@ -41,34 +41,34 @@ const clientLogoAssets = {
   "La Boulangerie": {
     mode: "image",
     src: "/la boulangerie_logo.webp",
-    className: "h-[1.75rem] w-[7.8rem] md:h-[2.1rem] md:w-[9.4rem]",
+    className: "h-8 w-auto max-w-36 md:h-10 md:max-w-44",
   },
   "Native Amsterdam": {
     mode: "mask",
     src: "/logo-nativeamsterdam.svg",
-    className: "h-[1.65rem] w-[9.9rem] md:h-[2rem] md:w-[12rem]",
+    className: "h-8 w-40 md:h-10 md:w-48",
     color: "#111111",
   },
   Visilab: {
     mode: "mask",
     src: "/logo-visilab.svg",
-    className: "h-[1.45rem] w-[4.6rem] md:h-[1.8rem] md:w-[5.8rem]",
+    className: "h-8 w-20 md:h-10 md:w-24",
     color: "#111111",
   },
   "Aga Khan Foundation": {
     mode: "image",
     src: "/Aga-Khan-Foundation-logo.webp",
-    className: "h-[1.7rem] w-[8.8rem] md:h-[2.05rem] md:w-[10.6rem]",
+    className: "h-8 w-auto max-w-40 md:h-10 md:max-w-48",
   },
   Diversity: {
     mode: "image",
     src: "/LOGOAsset 1Diversity.webp",
-    className: "h-[1.85rem] w-[8.7rem] md:h-[2.2rem] md:w-[10.5rem]",
+    className: "h-8 w-auto max-w-36 md:h-10 md:max-w-44",
   },
   Todxs: {
     mode: "image",
     src: "/logo todxs.png",
-    className: "h-[2.25rem] w-[2.25rem] md:h-[2.65rem] md:w-[2.65rem]",
+    className: "h-8 w-8 md:h-10 md:w-10",
   },
 } as const;
 
@@ -93,13 +93,13 @@ export default function HomePage({
       }
     >
       <HeroSection />
+      <ClientLogoSliderSection projects={projects} />
       <AboutSection />
       <SelectedWorkSection
         projects={projects}
         onProjectClick={onProjectClick}
         onViewWork={onViewWork}
       />
-      <ClientLogoSliderSection projects={projects} />
       <ContactSection />
     </article>
   );
@@ -238,12 +238,6 @@ function AboutSection() {
             </h2>
 
             <div className="mt-24">
-              <p
-                className="home-label-type font-semibold"
-              >
-                Skills:
-              </p>
-
               <SectionMarker className="mt-28" />
             </div>
           </motion.div>
@@ -443,66 +437,74 @@ function ClientLogoSliderSection({ projects }: { projects: Project[] }) {
           initial={{ opacity: 0, y: 18 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.75, ease }}
-          className="overflow-hidden border-y border-[var(--home-blue)] py-5 md:py-6"
+          className="grid items-center gap-5 overflow-hidden border-y border-[var(--home-blue)] py-5 md:grid-cols-[180px_minmax(0,1fr)] md:gap-8 md:py-6 lg:grid-cols-[220px_minmax(0,1fr)]"
         >
-          <motion.div
-            className="flex w-max items-center gap-10 md:gap-14"
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    x: ["0%", "-50%"],
-                  }
-            }
-            transition={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    duration: 22,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }
-            }
-          >
-            {repeatedBrands.map((brand, index) => (
-              <div key={`${brand.name}-${index}`} className="flex items-center gap-10 md:gap-14">
-                {brand.logo?.mode === "mask" ? (
+          <p className="home-meta-type max-w-[15ch] font-medium uppercase leading-[1.45] tracking-[0.02em]">
+            Trusted by
+            <br />
+            leading brands
+          </p>
+
+          <div className="client-logo-slider-window" aria-label="Selected client companies">
+            <motion.div
+              className="flex w-max items-center gap-10 md:gap-14"
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      x: ["0%", "-25%", "-50%"],
+                    }
+              }
+              transition={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      duration: 22,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }
+              }
+            >
+              {repeatedBrands.map((brand, index) => (
+                <div key={`${brand.name}-${index}`} className="flex items-center gap-10 md:gap-14">
+                  {brand.logo?.mode === "mask" ? (
+                    <span
+                      aria-label={brand.name}
+                      className={`block shrink-0 ${brand.logo.className}`}
+                      style={{
+                        backgroundColor: brand.logo.color,
+                        WebkitMaskImage: `url(${brand.logo.src})`,
+                        maskImage: `url(${brand.logo.src})`,
+                        WebkitMaskRepeat: "no-repeat",
+                        maskRepeat: "no-repeat",
+                        WebkitMaskPosition: "center",
+                        maskPosition: "center",
+                        WebkitMaskSize: "contain",
+                        maskSize: "contain",
+                      }}
+                    />
+                  ) : brand.logo?.mode === "image" ? (
+                    <img
+                      src={brand.logo.src}
+                      alt={brand.name}
+                      className={`block shrink-0 object-contain grayscale ${brand.logo.className}`}
+                    />
+                  ) : (
+                    <span
+                    className="whitespace-nowrap text-[clamp(1.1rem,1.65vw,1.35rem)] font-semibold leading-none tracking-[-0.04em] text-[var(--home-blue)]"
+                      style={{ fontFamily: '"Space Grotesk", Inter, sans-serif' }}
+                    >
+                      {brand.name}
+                    </span>
+                  )}
                   <span
-                    aria-label={brand.name}
-                    className={`block shrink-0 ${brand.logo.className}`}
-                    style={{
-                      backgroundColor: brand.logo.color,
-                      WebkitMaskImage: `url(${brand.logo.src})`,
-                      maskImage: `url(${brand.logo.src})`,
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskPosition: "center",
-                      maskPosition: "center",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                    }}
+                    aria-hidden="true"
+                    className="h-[1px] w-8 bg-[var(--home-blue)] md:w-10"
                   />
-                ) : brand.logo?.mode === "image" ? (
-                  <img
-                    src={brand.logo.src}
-                    alt={brand.name}
-                    className={`block shrink-0 object-contain ${brand.logo.className}`}
-                  />
-                ) : (
-                  <span
-                    className="whitespace-nowrap text-[clamp(1.5rem,2.8vw,2.7rem)] font-semibold leading-none tracking-[-0.05em] text-[var(--home-blue)]"
-                    style={{ fontFamily: '"Space Grotesk", Inter, sans-serif' }}
-                  >
-                    {brand.name}
-                  </span>
-                )}
-                <span
-                  aria-hidden="true"
-                  className="h-[1px] w-8 bg-[var(--home-blue)] md:w-10"
-                />
-              </div>
-            ))}
-          </motion.div>
+                </div>
+              ))}
+            </motion.div>
+          </div>
         </motion.div>
       </div>
     </section>

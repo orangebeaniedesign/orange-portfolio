@@ -249,6 +249,51 @@
     }
   }
 
+  .client-logo-slider-window {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 7%,
+      #000 93%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 7%,
+      #000 93%,
+      transparent 100%
+    );
+  }
+
+  .client-logo-slider-window::before,
+  .client-logo-slider-window::after {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    width: clamp(1.75rem, 6vw, 5rem);
+    content: "";
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .client-logo-slider-window::before {
+    left: 0;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+  }
+
+  .client-logo-slider-window::after {
+    right: 0;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+  }
+
   .btn-primary {
     @apply inline-flex items-center justify-center gap-3 px-6 py-3
       bg-charcoal text-cream text-body-sm font-medium uppercase
